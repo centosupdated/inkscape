@@ -296,6 +296,9 @@ cp -r $BUNDLED_PREFIX/usr/%{_lib}/* $RPM_BUILD_ROOT/usr/%{_lib}
 
 
 %changelog
+* Wed Jul 10 2019 Jan Horak <jhorak@redhat.com> - 0.92.3-12
+- Rebuild due to newer poppler
+
 * Mon Oct 15 2018 Jan Horak <jhorak@redhat.com> - 0.92.3-11
 - Fixed cflags and inkscape-view dependency
 

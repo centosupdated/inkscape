@@ -2,7 +2,7 @@
 
 Name:           inkscape
 Version:        0.92.3
-Release:        11%{?dist}
+Release:        12%{?dist}
 Summary:        Vector-based drawing program using SVG
 
 License:        GPLv2+ and CC-BY
@@ -296,6 +296,9 @@ cp -r $BUNDLED_PREFIX/usr/%{_lib}/* $RPM_BUILD_ROOT/usr/%{_lib}
 
 
 %changelog
+* Mon Nov 18 2019 Jan Horak <jhorak@redhat.com> - 0.92.3-12
+- Bump release due to rebuild
+
 * Wed Jul 10 2019 Jan Horak <jhorak@redhat.com> - 0.92.3-12
 - Rebuild due to newer poppler
 

@@ -1,6 +1,6 @@
 Name:           inkscape
 Version:        0.92.2
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Vector-based drawing program using SVG
 
 Group:          Applications/Productivity
@@ -223,6 +223,9 @@ fi
 
 
 %changelog
+* Fri Nov 01 2019 Tomas Pelka <tpelka@redhat.com> - 0.92.2-3
+- Resolves: #1765211 rebuild against new IM
+
 * Thu Aug 24 2017 Jan Horak <jhorak@redhat.com> - 0.92.2-2
 - Rebase to version 0.92.2
 

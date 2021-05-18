@@ -2,7 +2,7 @@
 
 Name:           inkscape
 Version:        0.92.3
-Release:        11%{?dist}
+Release:        15%{?dist}
 Summary:        Vector-based drawing program using SVG
 
 License:        GPLv2+ and CC-BY
@@ -15,12 +15,13 @@ Source0:        http://downloads.sourceforge.net/inkscape/%{name}-%{version}.tar
 Source1:        %{name}.appdata.xml
 # Fedora Color Palette, GIMP format, CC-BY 3.0
 Source2:	Fedora-Color-Palette.gpl
-Source3:	ImageMagick-6.9.9.38-1.fc27.src.rpm
+Source3:	ImageMagick-6.9.9.38-1.fc32.src.rpm
 # https://gitlab.com/inkscape/inkscape/commit/9418824967eb4c53371ef8588243fed4cab496e0
 #Patch0:		0001-adapt-to-poppler-0.58.patch
 Patch1:   0003-use-python2.patch
 Patch2:   inkscape-poppler-0.64.0.patch
 Patch3:   inkscape-poppler-0.65.0.patch
+Patch4:   inkscape-poppler-20.11.0.patch
 
 BuildRequires:  aspell-devel aspell-en
 BuildRequires:  atk-devel
@@ -139,6 +140,7 @@ rpmbuild --showrc
 %patch1 -p1 -b .python2
 %patch2 -p1 -b .poppler-0.64.0
 %patch3 -p1 -b .poppler-0.65.0
+%patch4 -p1 -b .poppler-20.11.0
 
 # https://bugs.launchpad.net/inkscape/+bug/314381
 # A couple of files have executable bits set,
@@ -193,8 +195,8 @@ INSTALL_PREFIX="app"
 %if 0%{?bundle_im}
 # First build and install bundled ImageMagick
 build_bundled_library 'ImageMagick*.rpm' '%{SOURCE3}'
-%filter_provides $BUNDLED_PREFIX%{_libdir}
-%filter_from_requires /libMagick*.so.*/d
+#FIXME %filter_provides $BUNDLED_PREFIX%{_libdir}
+#FIXME %filter_from_requires /libMagick*.so.*/d
 export PKG_CONFIG_PATH=$BUNDLED_PREFIX/$INSTALL_PREFIX/%{_lib}/pkgconfig
 %endif
 
@@ -206,8 +208,10 @@ echo "==============================="
         -DCMAKE_C_FLAGS_RELEASE:STRING="$CFLAGS -DNDEBUG -fno-strict-aliasing -I$BUNDLED_PREFIX/$INSTALL_PREFIX/include/ImageMagick-6" \
         -DCMAKE_CXX_FLAGS_RELEASE:STRING="$CXXFLAGS -DNDEBUG -I$BUNDLED_PREFIX/$INSTALL_PREFIX/include/ImageMagick-6" \
         -DCMAKE_Fortran_FLAGS_RELEASE:STRING="$FCFLAGS -DNDEBUG" \
+%if 0%{?bundle_im}
         -DCMAKE_SHARED_LINKER_FLAGS:STRING="$LDFLAGS -L$BUNDLED_PREFIX%{_libdir} -Wl,-rpath,/$INSTALL_PREFIX/lib/inkscape" \
         -DCMAKE_EXE_LINKER_FLAGS:STRING="$LDFLAGS -L$BUNDLED_PREFIX%{_libdir} -Wl,-rpath,/$INSTALL_PREFIX/lib/inkscape" \
+%endif
         -DCMAKE_VERBOSE_MAKEFILE:BOOL=ON \
         -DCMAKE_INSTALL_PREFIX:PATH=/$INSTALL_PREFIX \
         -DINCLUDE_INSTALL_DIR:PATH=/$INSTALL_PREFIX/include \
@@ -262,12 +266,14 @@ rm -rf $BUNDLED_PREFIX%{_prefix}/%{_lib}/perl5
 cp -r $BUNDLED_PREFIX%{_prefix}/%{_lib}/* $RPM_BUILD_ROOT%{_prefix}/%{_lib}
 %endif
 
+%if 0%{?flatpak}
 # Remove /usr/bin/env/python2? in a way that works for both /usr/bin/python2
 # and /app/bin/python2 (brp-mangle-shebangs doesn't)
 grep -E -rl '^#!\s*/usr/bin/env\s+python' --include=\*.py "%{buildroot}" |
     while read file; do
         sed -r '1s,^#!\s*/usr/bin/env\s+python(2?)(\s|$),#!%{__python2}\2,' -i "$file"
     done
+%endif
 
 #%check
 # XXX: Tests fail, ignore it for now
@@ -327,7 +333,13 @@ grep -E -rl '^#!\s*/usr/bin/env\s+python' --include=\*.py "%{buildroot}" |
 
 
 %changelog
-* Wed Jul 10 2019 Jan Horak <jhorak@redhat.com> - 0.92.3-12
+* Thu May 13 2021 Jan Horak <jhorak@redhat.com> - 0.92.3-15
+- Added python dependency for the flatpak too
+
+* Mon May 10 2021 Jan Horak <jhorak@redhat.com> - 0.92.3-14
+- Use rpath only for the bundled im
+
+* Wed Jul 10 2019 Jan Horak <jhorak@redhat.com> - 0.92.3-13
 - Rebuild due to newer poppler
 
 * Mon Oct 15 2018 Jan Horak <jhorak@redhat.com> - 0.92.3-11

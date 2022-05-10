@@ -2,7 +2,7 @@
 
 Name:           inkscape
 Version:        0.92.3
-Release:        15%{?dist}
+Release:        16%{?dist}
 Summary:        Vector-based drawing program using SVG
 
 License:        GPLv2+ and CC-BY
@@ -22,6 +22,7 @@ Patch1:   0003-use-python2.patch
 Patch2:   inkscape-poppler-0.64.0.patch
 Patch3:   inkscape-poppler-0.65.0.patch
 Patch4:   inkscape-poppler-20.11.0.patch
+Patch5:        0004-text-input-crash.patch
 
 BuildRequires:  aspell-devel aspell-en
 BuildRequires:  atk-devel
@@ -141,6 +142,7 @@ rpmbuild --showrc
 %patch2 -p1 -b .poppler-0.64.0
 %patch3 -p1 -b .poppler-0.65.0
 %patch4 -p1 -b .poppler-20.11.0
+%patch5 -p0 -b .text-input-crash
 
 # https://bugs.launchpad.net/inkscape/+bug/314381
 # A couple of files have executable bits set,
@@ -333,6 +335,9 @@ grep -E -rl '^#!\s*/usr/bin/env\s+python' --include=\*.py "%{buildroot}" |
 
 
 %changelog
+* Mon Nov 08 2021 Jan Horak <jhorak@redhat.com> - 0.92.3-16
+- Fixing crashes on text input, rhbz#1997106
+
 * Thu May 13 2021 Jan Horak <jhorak@redhat.com> - 0.92.3-15
 - Added python dependency for the flatpak too
 
